@@ -29,6 +29,28 @@ describe("layoutRoom", () => {
     expect(seats(200)).toBe(MAX_DRAWN_SEATS);
   });
 
+  test("seats a booth side by side facing the console", () => {
+    const [desk, ...pilots] = layoutRoom(2).blocks;
+    expect(desk).toMatchObject({ kind: "table", y: 0.5 });
+    expect(pilots.map((block) => block.facing)).toEqual(["-y", "-y"]);
+  });
+
+  test("turns boardroom chairs towards the table", () => {
+    const chairs = layoutRoom(8).blocks.filter(
+      (block) => block.kind === "chair"
+    );
+    expect(chairs.map((block) => block.facing)).toEqual([
+      "+y",
+      "-y",
+      "+y",
+      "-y",
+      "+y",
+      "-y",
+      "+x",
+      "-x",
+    ]);
+  });
+
   test("keeps every block on the baseplate", () => {
     for (const capacity of [1, 2, 5, 12, 13, 200]) {
       for (const block of layoutRoom(capacity).blocks) {

@@ -1,14 +1,8 @@
 import type { Room } from "@repo/db/shared";
 import { type MouseEvent, useCallback } from "react";
-import RoomDesign from "#/components/room-design";
+import RoomDesign, { SET_NAMES } from "#/components/room-design";
 import { Button } from "#/components/ui/button";
-import { layoutRoom, type RoomStyle } from "#/lib/room-layout";
-
-const STYLE_NAMES: Record<RoomStyle, string> = {
-  boardroom: "boardroom table",
-  booth: "two-seat booth",
-  theatre: "theatre rows",
-};
+import { layoutRoom } from "#/lib/room-layout";
 
 interface RoomListProps {
   disabled: boolean;
@@ -38,11 +32,7 @@ export default function RoomList({
           key={room.id}
         >
           <div className="bg-gradient-to-b from-muted to-background px-4 pt-4">
-            <RoomDesign
-              capacity={room.capacity}
-              id={room.id}
-              name={room.name}
-            />
+            <RoomDesign capacity={room.capacity} name={room.name} />
           </div>
           <div className="flex items-center justify-between gap-4 border-border border-t p-4">
             <div>
@@ -51,7 +41,7 @@ export default function RoomList({
               </p>
               <p className="m-0 text-muted-foreground text-sm">
                 Seats {room.capacity},{" "}
-                {STYLE_NAMES[layoutRoom(room.capacity).style]}
+                {SET_NAMES[layoutRoom(room.capacity).style]}
               </p>
             </div>
             <Button

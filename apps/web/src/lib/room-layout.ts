@@ -9,8 +9,12 @@ export const MAX_DRAWN_SEATS = 32;
 
 export type RoomStyle = "booth" | "boardroom" | "theatre";
 
+/** The way a seat looks; its backrest sits on the opposite side. */
+export type Facing = "+x" | "-x" | "+y" | "-y";
+
 export interface Block {
   d: number;
+  facing?: Facing;
   h: number;
   kind: "chair" | "table";
   w: number;
@@ -26,23 +30,23 @@ export interface RoomLayout {
 
 const CHAIR = 0.8;
 
-const chair = (x: number, y: number): Block => ({
-  d: CHAIR,
-  h: 0.7,
+const chair = (x: number, y: number, facing: Facing, size = CHAIR): Block => ({
+  d: size,
+  facing,
+  h: 0.55,
   kind: "chair",
-  w: CHAIR,
+  w: size,
   x,
   y,
 });
 
+// A cockpit: a console under the back-right wall, pilots side by side facing it.
 const booth = (capacity: number): RoomLayout => {
+  const seats = capacity > 1 ? [4.1, 6.7] : [5.4];
   const blocks: Block[] = [
-    { d: 1.4, h: 1, kind: "table", w: 1.4, x: 5.3, y: 3.8 },
-    chair(5.6, 2.6),
+    { d: 1.3, h: 1.1, kind: "table", w: 5.2, x: 3.4, y: 0.5 },
+    ...seats.map((x) => chair(x, 3, "-y", 1.1)),
   ];
-  if (capacity > 1) {
-    blocks.push(chair(5.6, 5.6));
-  }
   return { blocks, hiddenSeats: 0, style: "booth" };
 };
 
@@ -55,11 +59,20 @@ const boardroom = (capacity: number): RoomLayout => {
   const y = 3.6;
   const blocks: Block[] = [{ d: 1.8, h: 1, kind: "table", w: length, x, y }];
   for (let i = 0; i < capacity - ends; i += 1) {
-    const side = i % 2 === 0 ? y - 1.1 : y + 2.1;
-    blocks.push(chair(x + 0.2 + Math.floor(i / 2) * 1.2, side));
+    const near = i % 2 === 0;
+    blocks.push(
+      chair(
+        x + 0.2 + Math.floor(i / 2) * 1.2,
+        near ? y - 1.1 : y + 2.1,
+        near ? "+y" : "-y"
+      )
+    );
   }
   if (ends) {
-    blocks.push(chair(x - 1.1, y + 0.5), chair(x + length + 0.3, y + 0.5));
+    blocks.push(
+      chair(x - 1.1, y + 0.5, "+x"),
+      chair(x + length + 0.3, y + 0.5, "-x")
+    );
   }
   return { blocks, hiddenSeats: 0, style: "boardroom" };
 };
@@ -69,7 +82,7 @@ const theatre = (capacity: number): RoomLayout => {
   const drawn = Math.min(capacity, MAX_DRAWN_SEATS);
   const perRow = 8;
   const blocks = Array.from({ length: drawn }, (_, i) =>
-    chair(1.6 + (i % perRow) * 1.2, 2.4 + Math.floor(i / perRow) * 1.5)
+    chair(1.6 + (i % perRow) * 1.2, 2.4 + Math.floor(i / perRow) * 1.5, "-y")
   );
   return { blocks, hiddenSeats: capacity - drawn, style: "theatre" };
 };
